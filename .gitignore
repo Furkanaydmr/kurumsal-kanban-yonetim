@@ -1,0 +1,12 @@
+# Yerel çalışma zamanı SQLite dosyaları (MySQL .sql dışa aktarımı korunur)
+database/*.sqlite
+database/*.sqlite-journal
+database/*.sqlite-wal
+database/*.sqlite-shm
+
+# İşletim sistemi ve IDE geçici dosyaları
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
