@@ -15,6 +15,6 @@ declare(strict_types=1);
 <!-- Ekran Okuyucular için Canlı Durum Duyurucusu -->
 <div id="a11yAnnouncer" class="visually-hidden" aria-live="polite"></div>
 
-<script src="assets/js/app.js" defer></script>
+<script src="<?= e(asset_url('assets/js/app.js')) ?>" defer></script>
 </body>
 </html>

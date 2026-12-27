@@ -293,3 +293,14 @@ function log_task_activity(
         ':tarih'        => date('Y-m-d H:i:s'),
     ]);
 }
+
+/**
+ * Statik varlıklara (CSS/JS/SVG) dosya değiştirilme zamanına göre önbellek kırıcı (?v=...) ekler.
+ */
+function asset_url(string $relativePath): string
+{
+    $cleanPath = ltrim($relativePath, '/');
+    $fullPath  = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $cleanPath);
+    $ver       = is_file($fullPath) ? (string)filemtime($fullPath) : '2.4';
+    return $cleanPath . '?v=' . $ver;
+}
