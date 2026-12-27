@@ -9,15 +9,20 @@
 
 ---
 
-## Proje Kriterleri Karşılama Tablosu
+## Öne Çıkan Özellikler
 
-| Akademik Kriter | Uygulanan Teknik Çözüm | İlgili Dosyalar |
-| :--- | :--- | :--- |
-| **1. Veritabanı Tasarımı (PDO)** | `FOREIGN KEY` kısıtlamalarıyla birbirine bağlı **6 ilişkili tablo** (`kullanicilar`, `projeler`, `gorevler`, `gorev_hareketleri`, `gorev_yorumlari`, `alt_gorevler`) ve `ATTR_EMULATE_PREPARES => false` yapılandırmalı tekil **PDO** bağlantısı. | `config/db.php`<br>`database/kurumsal_kanban.sql` |
-| **2. Oturum ve Yetkilendirme** | `$_SESSION` tabanlı güvenli giriş/çıkış (`HttpOnly`, `SameSite=Lax`, `session_regenerate_id`), `password_hash()` / `password_verify()` (Bcrypt) şifreleme ve **Yönetici (Admin)** ile **Ekip Üyesi (Kullanıcı)** rol ayrımı. | `includes/auth.php`<br>`giris.php`, `kayit.php`, `cikis.php`<br>`kullanicilar.php` |
-| **3. Tam CRUD İşlemleri** | Görev, Proje, Alt Görev, Yorum ve Kullanıcı modüllerinde eksiksiz **Ekleme (Create)**, **Çoklu Filtreleme/Arama (Read)**, **Sürükle-Bırak ve Form ile Güncelleme (Update)** ve **Onaylı Silme (Delete)** işlevleri. | `index.php`, `api/kanban_action.php`<br>`projeler.php`, `hareketler.php`<br>`kullanicilar.php`, `profil.php` |
-| **4. Güvenlik ve Veri Doğrulama** | SQL Injection'a karşı **%100 PDO Prepared Statements**, XSS'e karşı tüm çıktılarda `htmlspecialchars()` (`e()` yardımcısı), tüm POST/AJAX isteklerinde kriptografik **CSRF Token** (`hash_equals`) ve çift katmanlı girdi doğrulaması. | `includes/functions.php`<br>Tüm `.php` ve `assets/js/app.js` dosyaları |
-| **5. GitHub Teslimi ve Dokümantasyon** | Kaynak kodlar, dışa aktarılmış hazır verili `.sql` veritabanı dosyası (`database/kurumsal_kanban.sql`), kurulum rehberi, ER diyagramı ve canlı uygulama ekran görüntüleri. | `README.md`<br>`database/kurumsal_kanban.sql`<br>`docs/screenshots/` |
+- **3 Sütunlu Kanban Panosu:** Görev kartlarını **Yapılacaklar**, **Yapılıyor** ve **Tamamlandı** sütunları arasında sürükle-bırak ya da kart üzerindeki hızlı geçiş oklarıyla anında taşıyın; sütun içi sıralamalar veritabanında kalıcı olarak saklanır.
+- **Üst Yönetici Özeti ve Çoklu Filtreleme:** Toplam görev sayısı, tamamlanma yüzdesi, planlanan/aktif efor saatleri ve geciken iş uyarıları canlı hesaplanır. Proje, öncelik, sorumlu üye, *"Bana Atananlar"* ve kelime aramasıyla panoyu anlık daraltabilirsiniz.
+- **Alt Görevler, Yorumlar ve Hareket Geçmişi:** Her görevin kendi kontrol listesi (`checklist`), ekip içi yorum alanı ve otomatik tutulan denetim izi (`gorev_hareketleri`) bulunur. Yapılan her durum değişikliği, yorum ve güncelleme tarih/saat ve kullanıcı bilgisiyle kayıt altına alınır.
+- **Proje Portföyü ve Verimlilik Analitiği:** `projeler.php` ekranında her projenin 3 segmentli Kanban ilerleme çubuğu, takvimi, toplam eforu ve ekip üyelerinin iş yükü/tamamlama oranları özetlenir.
+- **Üretken Arayüz ve Kısayollar:** Açık ve koyu tema desteği (`color-scheme` uyumlu), mobil çekmece menü, animasyonlu yerel `<dialog>` pencereleri ve klavye kısayolları (`/` ile arama, `N` ile yeni görev, `Esc` ile pencere/menü kapatma) sunar.
+
+## Teknik Mimari ve Güvenlik
+
+- **Veritabanı Katmanı (PDO & İlişkili Şema):** `config/db.php` üzerinden tekil (*singleton*) PDO bağlantısı `ATTR_ERRMODE => ERRMODE_EXCEPTION` ve `ATTR_EMULATE_PREPARES => false` ayarlarıyla kurulur. Şema `FOREIGN KEY` kısıtlamalarıyla birbirine bağlı 6 ilişkili tablodan (`kullanicilar`, `projeler`, `gorevler`, `gorev_hareketleri`, `gorev_yorumlari`, `alt_gorevler`) oluşur; yerel hızlı testler için SQLite sürücüsü de desteklenir.
+- **Oturum ve Rol Tabanlı Yetkilendirme (RBAC):** `includes/auth.php` katmanı `HttpOnly`, `SameSite=Lax` ve `use_strict_mode` yapılandırmalı `SESSION` yönetimi, girişte `session_regenerate_id(true)` ve hatalı denemelerde geçici oturum kilidi uygular. Şifreler `password_hash()` (Bcrypt) ile saklanır ve `password_verify()` ile doğrulanır. Sistem **Yönetici (`admin`)** ve **Ekip Üyesi (`kullanici`)** rollerini sunucu tarafında ayırır.
+- **Tam CRUD İşlemleri:** Görev, proje, alt görev, yorum ve kullanıcı modüllerinin tamamında ekleme, çoklu filtreleme/arama, güncelleme ve onaylı silme işlemleri sorunsuz çalışır.
+- **Güvenlik ve Veri Doğrulama:** Tüm SQL sorguları parametrik **Prepared Statements** ile çalıştırılır; HTML çıktıları `e()` (`htmlspecialchars`) yardımcısıyla, istemci tarafı dinamik DOM içerikleri `textContent` ile basılarak XSS riski önlenir. Tüm `POST` formları ve AJAX uç noktaları `hash_equals()` tabanlı **CSRF token** kontrolü ve çift katmanlı (sunucu + HTML5/`:user-invalid`) girdi doğrulamasıyla korunur.
 
 ---
 
@@ -141,7 +146,7 @@ Ardından tarayıcınızdan `http://127.0.0.1:8088/giris.php` adresini ziyaret e
 
 ---
 
-## Hazır Test Hesapları (Rol Ayrımı Testi)
+## Demo Hesapları
 
 Giriş ekranındaki **"Tek Tıkla Doldur"** kartlarını kullanarak veya aşağıdaki bilgilerle farklı yetki rollerini hemen test edebilirsiniz:
 
@@ -160,6 +165,7 @@ kurumsal-kanban/
 ├── api/
 │   └── kanban_action.php        # Sürükle-bırak, görev detay, alt görev ve yorum JSON API (PDO + CSRF)
 ├── assets/
+│   ├── favicon.svg              # Kurumsal uygulama ikonu
 │   ├── css/app.css              # Açık/koyu tema destekli kurumsal tasarım sistemi
 │   └── js/app.js                # Pointer sürükle-bırak motoru, <dialog> yönetimi ve form doğrulama
 ├── config/
