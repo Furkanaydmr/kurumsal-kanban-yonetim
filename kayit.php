@@ -103,9 +103,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (e) {}
     </script>
     <title>Yeni Ekip Üyesi Kaydı — FlowDesk Kurumsal Kanban</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body class="auth-body">
@@ -126,19 +127,69 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="showcase-hero">
-            <span class="showcase-pill">Rol Tabanlı Erişim (RBAC)</span>
-            <h1>Ekibinize katılın ve görevlerinizi gerçek zamanlı takip edin.</h1>
+            <span class="showcase-kicker">Rol Tabanlı Erişim Yönetimi</span>
+            <h1>Ekibinize katılın, iş yükünüzü şeffaf yönetin.</h1>
             <p>Yeni kayıtlar güvenlik politikası gereği varsayılan olarak <strong>Kullanıcı (Ekip Üyesi)</strong> rolü ile açılır. Yönetici yetkileri sistem yöneticisi tarafından atanır.</p>
         </div>
 
-        <div class="showcase-badges">
-            <span>password_hash() Güvenliği</span>
-            <span>Sunucu + İstemci Doğrulaması</span>
-            <span>CSRF Korumalı Form</span>
+        <div class="showcase-workflow showcase-workflow-compact" aria-hidden="true">
+            <div class="wf-column">
+                <div class="wf-col-head">
+                    <span class="dot dot-todo"></span>
+                    <span>Planlama</span>
+                </div>
+                <div class="wf-card">
+                    <span class="wf-code">ADIM 01</span>
+                    <strong>Kurumsal Hesap Kaydı</strong>
+                    <span class="wf-meta">Doğrulanmış e-posta</span>
+                </div>
+            </div>
+            <div class="wf-column wf-column-active">
+                <div class="wf-col-head">
+                    <span class="dot dot-progress dot-live"></span>
+                    <span>Atama</span>
+                </div>
+                <div class="wf-card wf-card-moving">
+                    <span class="wf-code">ADIM 02</span>
+                    <strong>Departman ve Rol Eşleme</strong>
+                    <div class="wf-progress-track"><span class="wf-progress-fill"></span></div>
+                    <span class="wf-meta">Varsayılan: Kullanıcı</span>
+                </div>
+            </div>
+            <div class="wf-column">
+                <div class="wf-col-head">
+                    <span class="dot dot-done"></span>
+                    <span>Aktif</span>
+                </div>
+                <div class="wf-card wf-card-done">
+                    <span class="wf-code">ADIM 03</span>
+                    <strong>Pano Erişimi Hazır</strong>
+                    <span class="wf-meta">Görev &amp; yorum yetkisi</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="showcase-status-bar">
+            <span>v2.4</span>
+            <span class="status-sep" aria-hidden="true">•</span>
+            <span>Ekip Kayıt Portalı</span>
+            <span class="status-sep" aria-hidden="true">•</span>
+            <span>Güvenli Oturum</span>
         </div>
     </section>
 
     <main class="auth-panel">
+        <div class="auth-toolbar">
+            <button type="button" class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Açık / Koyu Tema Değiştir">
+                <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5"/><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/>
+                </svg>
+                <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+                <span class="visually-hidden">Temayı değiştir</span>
+            </button>
+        </div>
         <div class="auth-card">
             <div class="auth-card-header">
                 <h2>Yeni Hesap Oluştur</h2>

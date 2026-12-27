@@ -2,9 +2,10 @@
  * FlowDesk Kurumsal - İstemci Tarafı Etkileşim ve Kanban Sürükle-Bırak Motoru
  *
  * - Modern Web Guidance uyumlu <meta name="color-scheme"> tema değiştirici
- * - Native <dialog> yönetimi ve closedby="any" Safari geri dönüş (fallback) desteği
- * - Pointer Capture tabanlı Kanban sütunlar arası sürükle-bırak + FLIP animasyonu
- * - Görev detay, alt görev (checklist), yorum ve hareket geçmişi AJAX senkronizasyonu
+ * - Top-layer <dialog> açılış/kapanış animasyonu & closedby="any" fallback
+ * - Pointer Capture tabanlı Kanban sütunlar arası sürükle-bırak + FLIP yay fiziği
+ * - Stagger giriş indeksleri, KPI sayaç animasyonu ve klavye kısayolları (/, N, Esc)
+ * - Görev detay, alt görev, yorum ve hareket geçmişi AJAX senkronizasyonu (sıfır innerHTML)
  * - Etkileşim sonrası form doğrulama (:user-invalid + aria-invalid eşitlemesi)
  */
 (() => {
@@ -50,6 +51,51 @@
         }
         return data;
     }
+
+    // ========================================================================
+    // 0. STAGGER GİRİŞ İNDEKSLERİ & KPI SAYAÇ ANİMASYONU
+    // ========================================================================
+    function applyStaggerDelays() {
+        document.querySelectorAll('.kpi-card').forEach((el, idx) => {
+            el.style.setProperty('--stagger', String(idx));
+        });
+        document.querySelectorAll('.project-card').forEach((el, idx) => {
+            el.style.setProperty('--stagger', String(Math.min(idx, 6)));
+        });
+        document.querySelectorAll('.kanban-task-list').forEach((list) => {
+            list.querySelectorAll('.kanban-card').forEach((card, idx) => {
+                card.style.setProperty('--stagger', String(Math.min(idx, 6)));
+            });
+        });
+    }
+
+    function animateKpiCounters() {
+        if (prefersReducedMotion) return;
+        document.querySelectorAll('[data-count-to]').forEach((el) => {
+            const target = Number(el.getAttribute('data-count-to'));
+            if (!Number.isFinite(target) || target <= 0) return;
+            const prefix = el.getAttribute('data-count-prefix') || '';
+            const suffix = el.getAttribute('data-count-suffix') || '';
+            const duration = 520;
+            const start = performance.now();
+
+            const tick = (now) => {
+                const progress = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(eased * target);
+                el.textContent = `${prefix}${current}${suffix}`;
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    el.textContent = `${prefix}${target}${suffix}`;
+                }
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+
+    applyStaggerDelays();
+    animateKpiCounters();
 
     // ========================================================================
     // 1. AÇIK / KOYU TEMA DEĞİŞTİRİCİ (<meta name="color-scheme">)
@@ -103,6 +149,7 @@
         if (!sidebar || !sidebarBackdrop) return;
         sidebar.classList.toggle('is-open', open);
         sidebarBackdrop.hidden = !open;
+        sidebarOpenBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
     sidebarOpenBtn?.addEventListener('click', () => toggleSidebar(true));
@@ -148,8 +195,52 @@
     });
 
     // ========================================================================
-    // 4. NATIVE <dialog> YÖNETİMİ VE closedby="any" FALLBACK
+    // 4. NATIVE <dialog> YÖNETİMİ, ANİMASYONLU KAPANIŞ & closedby FALLBACK
     // ========================================================================
+    let supportsDisplayTransition;
+    function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+            return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+        return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+    }
+
+    async function closeTopLayer(dialog) {
+        if (!dialog || !dialog.open) return;
+        if (!supportsTopLayerExit()) {
+            dialog.setAttribute('data-closing', '');
+            const animations = dialog.getAnimations ? dialog.getAnimations({ subtree: true }) : [];
+            if (animations.length > 0) {
+                await Promise.race([
+                    Promise.allSettled(animations.map((a) => a.finished)),
+                    new Promise((r) => window.setTimeout(r, 400)),
+                ]);
+            }
+            if (!dialog.hasAttribute('data-closing')) return;
+            dialog.removeAttribute('data-closing');
+        }
+        dialog.close();
+    }
+
+    document.querySelectorAll('dialog.app-dialog').forEach((dlg) => {
+        dlg.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            closeTopLayer(dlg);
+        });
+    });
+
     if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
         document.querySelectorAll('dialog[closedby="any"]').forEach((dlg) => {
             dlg.addEventListener('click', (event) => {
@@ -162,7 +253,7 @@
                     event.clientX <= rect.left + rect.width
                 );
                 if (!inside) {
-                    dlg.close();
+                    closeTopLayer(dlg);
                 }
             });
         });
@@ -173,7 +264,7 @@
         if (closeBtn) {
             const id = closeBtn.getAttribute('data-close-dialog');
             const dlg = id ? document.getElementById(id) : null;
-            dlg?.close();
+            if (dlg) closeTopLayer(dlg);
         }
     });
 
@@ -181,20 +272,25 @@
     const taskFormDialog = document.getElementById('taskFormDialog');
     const deleteTaskDialog = document.getElementById('deleteTaskDialog');
 
+    function openCreateTaskModal(defaultStatus = 'todo') {
+        if (!taskFormDialog) return;
+        const form = document.getElementById('taskCrudForm');
+        form?.reset();
+        document.getElementById('taskFormTitle').textContent = 'Yeni Görev Oluştur';
+        document.getElementById('tf_action').value = 'create_task';
+        document.getElementById('tf_task_id').value = '0';
+        document.getElementById('tf_durum').value = defaultStatus;
+        document.getElementById('tf_submit_btn').textContent = 'Görevi Oluştur';
+        const subGroup = document.getElementById('tf_subtasks_group');
+        if (subGroup) subGroup.hidden = false;
+        taskFormDialog.removeAttribute('data-closing');
+        taskFormDialog.showModal();
+    }
+
     document.addEventListener('click', (e) => {
         const createBtn = e.target.closest('[data-open-create-task]');
         if (createBtn && taskFormDialog) {
-            const defaultStatus = createBtn.getAttribute('data-open-create-task') || 'todo';
-            const form = document.getElementById('taskCrudForm');
-            form?.reset();
-            document.getElementById('taskFormTitle').textContent = 'Yeni Görev Oluştur';
-            document.getElementById('tf_action').value = 'create_task';
-            document.getElementById('tf_task_id').value = '0';
-            document.getElementById('tf_durum').value = defaultStatus;
-            document.getElementById('tf_submit_btn').textContent = 'Görevi Oluştur';
-            const subGroup = document.getElementById('tf_subtasks_group');
-            if (subGroup) subGroup.hidden = false;
-            taskFormDialog.showModal();
+            openCreateTaskModal(createBtn.getAttribute('data-open-create-task') || 'todo');
             return;
         }
 
@@ -217,6 +313,7 @@
                 document.getElementById('tf_submit_btn').textContent = 'Değişiklikleri Kaydet';
                 const subGroup = document.getElementById('tf_subtasks_group');
                 if (subGroup) subGroup.hidden = true;
+                taskFormDialog.removeAttribute('data-closing');
                 taskFormDialog.showModal();
             } catch (err) {
                 showToast('Görev düzenleme verisi okunamadı.', true);
@@ -228,6 +325,7 @@
         if (delBtn && deleteTaskDialog) {
             document.getElementById('del_task_id').value = delBtn.getAttribute('data-open-delete') || '0';
             document.getElementById('del_task_title').textContent = delBtn.getAttribute('data-delete-title') || 'Seçili görev';
+            deleteTaskDialog.removeAttribute('data-closing');
             deleteTaskDialog.showModal();
         }
     });
@@ -243,6 +341,7 @@
             document.getElementById('pf_action').value = 'create_project';
             document.getElementById('pf_id').value = '0';
             document.getElementById('pf_submit').textContent = 'Projeyi Oluştur';
+            projectFormDialog.removeAttribute('data-closing');
             projectFormDialog.showModal();
             return;
         }
@@ -262,6 +361,7 @@
             const radio = projectFormDialog.querySelector(`input[name="renk"][value="${p.renk}"]`);
             if (radio) radio.checked = true;
             document.getElementById('pf_submit').textContent = 'Değişiklikleri Kaydet';
+            projectFormDialog.removeAttribute('data-closing');
             projectFormDialog.showModal();
             return;
         }
@@ -270,6 +370,7 @@
         if (delPrjBtn && deleteProjectDialog) {
             document.getElementById('del_prj_id').value = delPrjBtn.getAttribute('data-delete-project') || '0';
             document.getElementById('del_prj_title').textContent = delPrjBtn.getAttribute('data-delete-project-title') || 'Seçili proje';
+            deleteProjectDialog.removeAttribute('data-closing');
             deleteProjectDialog.showModal();
         }
     });
@@ -290,6 +391,7 @@
             document.getElementById('uf_pwd_label').textContent = 'Şifre *';
             document.getElementById('uf_pwd_hint').textContent = 'En az 8 karakter; büyük harf, küçük harf ve rakam içermelidir.';
             document.getElementById('uf_submit').textContent = 'Kullanıcıyı Oluştur';
+            userFormDialog.removeAttribute('data-closing');
             userFormDialog.showModal();
             return;
         }
@@ -314,6 +416,7 @@
             const radio = userFormDialog.querySelector(`input[name="avatar_renk"][value="${u.avatar_renk}"]`);
             if (radio) radio.checked = true;
             document.getElementById('uf_submit').textContent = 'Güncellemeleri Kaydet';
+            userFormDialog.removeAttribute('data-closing');
             userFormDialog.showModal();
             return;
         }
@@ -322,12 +425,44 @@
         if (delUsrBtn && deleteUserDialog) {
             document.getElementById('del_usr_id').value = delUsrBtn.getAttribute('data-delete-user') || '0';
             document.getElementById('del_usr_name').textContent = delUsrBtn.getAttribute('data-delete-user-name') || 'Seçili kullanıcı';
+            deleteUserDialog.removeAttribute('data-closing');
             deleteUserDialog.showModal();
         }
     });
 
     // ========================================================================
-    // 5. GÖREV DETAY, ALT GÖREVLER VE HAREKET GEÇMİŞİ MODALI
+    // 5. ÜRETKENLİK KLAVYE KISAYOLLARI (/, N, ESC)
+    // ========================================================================
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar?.classList.contains('is-open')) {
+            toggleSidebar(false);
+            return;
+        }
+
+        const target = e.target;
+        const isTyping = target && target.matches && target.matches('input, textarea, select, [contenteditable="true"]');
+        if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const hasOpenModal = Boolean(document.querySelector('dialog[open]'));
+        if (hasOpenModal) return;
+
+        if (e.key === '/') {
+            const searchEl = document.getElementById('filter_q')
+                || document.getElementById('log_q')
+                || document.getElementById('usr_q');
+            if (searchEl) {
+                e.preventDefault();
+                searchEl.focus();
+                searchEl.select?.();
+            }
+        } else if ((e.key === 'n' || e.key === 'N') && taskFormDialog) {
+            e.preventDefault();
+            openCreateTaskModal('todo');
+        }
+    });
+
+    // ========================================================================
+    // 6. GÖREV DETAY, ALT GÖREVLER VE HAREKET GEÇMİŞİ MODALI
     // ========================================================================
     const taskDetailDialog = document.getElementById('taskDetailDialog');
     let activeDetailTaskId = 0;
@@ -432,7 +567,7 @@
 
             const av = document.createElement('span');
             av.className = 'avatar avatar-xs';
-            av.style.setProperty('--avatar-bg', c.avatar_renk || '#4f46e5');
+            av.style.setProperty('--avatar-bg', c.avatar_renk || '#27272a');
             av.textContent = c.initials || 'KU';
 
             const nameEl = document.createElement('strong');
@@ -535,6 +670,7 @@
             renderActivities(data.activities || []);
 
             if (openDialog && !taskDetailDialog.open) {
+                taskDetailDialog.removeAttribute('data-closing');
                 taskDetailDialog.showModal();
             }
         } catch (err) {
@@ -583,7 +719,7 @@
     });
 
     // ========================================================================
-    // 6. KANBAN SÜTUN SAYAÇLARI, HIZLI OK TAŞIMA VE SÜRÜKLE-BIRAK MOTORU
+    // 7. KANBAN SÜTUN SAYAÇLARI, HIZLI OK TAŞIMA VE SÜRÜKLE-BIRAK MOTORU
     // ========================================================================
     const kanbanBoard = document.getElementById('kanbanBoard');
 
@@ -592,6 +728,10 @@
         in_progress: { prev: 'todo', next: 'done', label: 'Yapılıyor' },
         done: { prev: 'in_progress', next: null, label: 'Tamamlandı' }
     };
+
+    const flipEasing = window.CSS?.supports?.('transition-timing-function', 'linear(0, 1)')
+        ? 'linear(0, 0.52 18%, 1.04 48%, 0.99 74%, 1)'
+        : 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
     function moveDomNode(container, item, referenceNode) {
         if ('moveBefore' in Element.prototype) {
@@ -607,7 +747,14 @@
         }
     }
 
-    function refreshBoardCounters() {
+    function bumpBadge(badge) {
+        if (!badge || prefersReducedMotion) return;
+        badge.classList.remove('is-bumped');
+        void badge.offsetWidth;
+        badge.classList.add('is-bumped');
+    }
+
+    function refreshBoardCounters(bumpedColKey = null) {
         if (!kanbanBoard) return;
         const cols = ['todo', 'in_progress', 'done'];
         const counts = { todo: 0, in_progress: 0, done: 0 };
@@ -619,7 +766,13 @@
             counts[colKey] = cards.length;
 
             const badge = kanbanBoard.querySelector(`[data-col-count="${colKey}"]`);
-            if (badge) badge.textContent = String(cards.length);
+            if (badge) {
+                const changed = badge.textContent !== String(cards.length);
+                badge.textContent = String(cards.length);
+                if (changed || colKey === bumpedColKey) {
+                    bumpBadge(badge);
+                }
+            }
 
             const emptySlot = list.querySelector(`[data-empty-slot="${colKey}"]`);
             if (emptySlot) emptySlot.hidden = cards.length > 0;
@@ -674,7 +827,6 @@
             .filter((n) => n > 0);
 
         card.setAttribute('data-task-status', newStatus);
-        // Düzenle butonunun JSON verisindeki durum bilgisini de senkronla
         const editBtn = card.querySelector('[data-open-edit]');
         if (editBtn) {
             try {
@@ -685,7 +837,7 @@
         }
 
         rebuildQuickMoveButtons(card, newStatus);
-        refreshBoardCounters();
+        refreshBoardCounters(newStatus);
 
         const res = await apiPost({
             action: 'move_task',
@@ -698,7 +850,18 @@
         announce(res.message);
     }
 
-    // Hızlı Ok Butonları (AJAX ile anında sütun geçişi)
+    function animateFlip(card, fromRect) {
+        if (prefersReducedMotion || !fromRect) return;
+        const toRect = card.getBoundingClientRect();
+        const dx = fromRect.left - toRect.left;
+        const dy = fromRect.top - toRect.top;
+        if (Math.hypot(dx, dy) < 2) return;
+        card.animate(
+            [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+            { duration: 300, easing: flipEasing }
+        );
+    }
+
     if (kanbanBoard) {
         kanbanBoard.addEventListener('click', async (e) => {
             const moveBtn = e.target.closest('[data-ajax-move]');
@@ -717,16 +880,7 @@
             const firstRect = card.getBoundingClientRect();
             const emptySlot = targetList.querySelector('[data-empty-slot]');
             moveDomNode(targetList, card, emptySlot);
-
-            if (!prefersReducedMotion) {
-                const lastRect = card.getBoundingClientRect();
-                const dx = firstRect.left - lastRect.left;
-                const dy = firstRect.top - lastRect.top;
-                card.animate(
-                    [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-                    { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
-                );
-            }
+            animateFlip(card, firstRect);
 
             try {
                 await persistCardMove(card, targetList, newStatus);
@@ -739,7 +893,6 @@
             }
         });
 
-        // Pointer Capture Tabanlı Sürükle-Bırak (Yapılacaklar <-> Yapılıyor <-> Tamamlandı)
         let dragState = null;
         const dropIndicator = document.createElement('div');
         dropIndicator.className = 'kanban-drop-indicator';
@@ -761,7 +914,6 @@
             e.preventDefault();
             handle.setPointerCapture(e.pointerId);
 
-            const startRect = card.getBoundingClientRect();
             dragState = {
                 pointerId: e.pointerId,
                 handle,
@@ -771,7 +923,6 @@
                 originStatus: card.getAttribute('data-task-status'),
                 startX: e.clientX,
                 startY: e.clientY,
-                startRect,
                 targetList: card.parentElement,
                 refNode: card.nextElementSibling,
                 moved: false
@@ -789,9 +940,9 @@
             if (!dragState.moved && Math.hypot(dx, dy) < 4) return;
             dragState.moved = true;
 
-            dragState.card.style.transform = `translate(${dx}px, ${dy}px) scale(1.02)`;
+            const tilt = prefersReducedMotion ? 0 : 1.1;
+            dragState.card.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(1.015)`;
 
-            // Hangi sütunun üzerindeyiz?
             const hitEl = document.elementFromPoint(e.clientX, e.clientY);
             const hitCol = hitEl ? hitEl.closest('.kanban-column') : null;
 
@@ -830,21 +981,25 @@
             dragState = null;
 
             const { card, originList, originNext, originStatus, targetList, refNode, moved } = st;
+            const releasedRect = card.getBoundingClientRect();
             card.classList.remove('is-dragging');
             card.style.transform = '';
             clearDragVisuals();
 
             if (cancelled || !moved || !targetList) {
+                animateFlip(card, releasedRect);
                 if (cancelled) announce('Görev taşıma işlemi iptal edildi.');
                 return;
             }
 
             const newStatus = targetList.getAttribute('data-task-list') || originStatus;
             if (targetList === originList && refNode === originNext) {
+                animateFlip(card, releasedRect);
                 return;
             }
 
             moveDomNode(targetList, card, refNode);
+            animateFlip(card, releasedRect);
 
             try {
                 await persistCardMove(card, targetList, newStatus);
@@ -878,7 +1033,7 @@
     }
 
     // ========================================================================
-    // 7. ETKİLEŞİM SONRASI DOĞRULAMA (:user-invalid + aria-invalid Eşitleme)
+    // 8. ETKİLEŞİM SONRASI DOĞRULAMA (:user-invalid + aria-invalid Eşitleme)
     // ========================================================================
     function linkFieldError(el, shown) {
         const errorId = el.dataset ? el.dataset.error : '';

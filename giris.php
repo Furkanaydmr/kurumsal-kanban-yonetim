@@ -51,9 +51,10 @@ $flashes = consume_flashes();
     } catch (e) {}
     </script>
     <title>Kurumsal Giriş — FlowDesk Kanban Yönetim Panosu</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body class="auth-body">
@@ -75,49 +76,91 @@ $flashes = consume_flashes();
         </div>
 
         <div class="showcase-hero">
-            <span class="showcase-pill">Kurumsal Çevik İş Akışı</span>
-            <h1>Projelerinizi <span>Yapılacaklar</span>, <span>Yapılıyor</span> ve <span>Tamamlandı</span> akışıyla yönetin.</h1>
-            <p>Departmanlar arası görev dağılımını, öncelikleri, alt kontrol listelerini ve tüm durum geçiş geçmişini tek bir güvenli merkezden takip edin.</p>
+            <span class="showcase-kicker">Kurumsal Operasyon &amp; İş Akışı</span>
+            <h1>Kurumsal görev akışını tek merkezden yönetin.</h1>
+            <p>Departmanlar arası görev dağılımını, teslim önceliklerini, alt kontrol listelerini ve tüm sütun geçiş kayıtlarını sade ve izlenebilir bir yapıda takip edin.</p>
         </div>
 
-        <!-- Görsel Mini Kanban Önizleme Kartları -->
-        <div class="showcase-kanban-preview" aria-hidden="true">
-            <div class="mini-col">
-                <div class="mini-col-head"><span class="dot dot-todo"></span>Yapılacaklar <b>4</b></div>
-                <div class="mini-card">
-                    <span class="mini-tag mini-tag-high">Yüksek</span>
-                    <strong>ERP API Güvenlik Denetimi</strong>
-                    <small>Bilgi Güvenliği • 12 Saat</small>
+        <!-- Canlı Animasyonlu Mimari İş Akışı Önizlemesi -->
+        <div class="showcase-workflow" aria-hidden="true">
+            <div class="wf-column">
+                <div class="wf-col-head">
+                    <span class="dot dot-todo"></span>
+                    <span>Yapılacaklar</span>
+                    <b>04</b>
+                </div>
+                <div class="wf-card">
+                    <span class="wf-code">PRJ-ERP</span>
+                    <strong>Fatura Mutabakat Servisi</strong>
+                    <span class="wf-meta">Yüksek • 14 sa</span>
+                </div>
+                <div class="wf-card wf-card-ghost">
+                    <span class="wf-code">PRJ-SEC</span>
+                    <strong>Erişim Politikası İncelemesi</strong>
+                    <span class="wf-meta">Planlandı</span>
                 </div>
             </div>
-            <div class="mini-col">
-                <div class="mini-col-head"><span class="dot dot-progress"></span>Yapılıyor <b>3</b></div>
-                <div class="mini-card mini-card-active">
-                    <span class="mini-tag mini-tag-crit">Kritik</span>
-                    <strong>Q4 Kurumsal Bütçe Raporu</strong>
-                    <small>Ürün Yönetimi • %75 Tamamlandı</small>
+
+            <div class="wf-column wf-column-active">
+                <div class="wf-col-head">
+                    <span class="dot dot-progress dot-live"></span>
+                    <span>Yapılıyor</span>
+                    <b>03</b>
+                </div>
+                <div class="wf-card wf-card-moving">
+                    <span class="wf-code">PRJ-ERP</span>
+                    <strong>Stok Senkronizasyon Kuyruğu</strong>
+                    <div class="wf-progress-track"><span class="wf-progress-fill"></span></div>
+                    <span class="wf-meta">Kritik • 2/3 adım</span>
+                </div>
+                <div class="wf-card wf-card-ghost">
+                    <span class="wf-code">PRJ-MOB</span>
+                    <strong>Portal Arayüz Prototipi</strong>
+                    <span class="wf-meta">Aktif • 12 sa</span>
                 </div>
             </div>
-            <div class="mini-col">
-                <div class="mini-col-head"><span class="dot dot-done"></span>Tamamlandı <b>8</b></div>
-                <div class="mini-card mini-card-done">
-                    <span class="mini-tag mini-tag-low">Tamam</span>
-                    <strong>SSO Oturum Altyapısı Geçişi</strong>
-                    <small>Yazılım Ekibi • Doğrulandı</small>
+
+            <div class="wf-column">
+                <div class="wf-col-head">
+                    <span class="dot dot-done"></span>
+                    <span>Tamamlandı</span>
+                    <b>08</b>
+                </div>
+                <div class="wf-card wf-card-done">
+                    <span class="wf-code">PRJ-SEC</span>
+                    <strong>Oturum Altyapısı Denetimi</strong>
+                    <span class="wf-meta">Doğrulandı</span>
+                </div>
+                <div class="wf-card wf-card-ghost">
+                    <span class="wf-code">PRJ-BI</span>
+                    <strong>Veri Temizliği Faz-1</strong>
+                    <span class="wf-meta">Arşivlendi</span>
                 </div>
             </div>
         </div>
 
-        <div class="showcase-badges">
-            <span>PDO &amp; İlişkili Tablolar</span>
-            <span>Bcrypt Şifreleme</span>
-            <span>Admin / Kullanıcı Rolleri</span>
-            <span>XSS &amp; CSRF Koruması</span>
+        <div class="showcase-status-bar">
+            <span>v2.4</span>
+            <span class="status-sep" aria-hidden="true">•</span>
+            <span>Kurumsal Çalışma Alanı</span>
+            <span class="status-sep" aria-hidden="true">•</span>
+            <span>Güvenli Oturum</span>
         </div>
     </section>
 
     <!-- Sağ Oturum Açma Formu -->
     <main class="auth-panel">
+        <div class="auth-toolbar">
+            <button type="button" class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Açık / Koyu Tema Değiştir">
+                <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5"/><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/>
+                </svg>
+                <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+                <span class="visually-hidden">Temayı değiştir</span>
+            </button>
+        </div>
         <div class="auth-card">
             <div class="auth-card-header">
                 <h2>Hesabınıza Giriş Yapın</h2>

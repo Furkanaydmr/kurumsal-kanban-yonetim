@@ -438,8 +438,9 @@ $pageTitle    = 'Kanban Görev Panosu';
 $pageSubtitle = 'Yapılacaklar, Yapılıyor ve Tamamlandı iş akışında gerçek zamanlı görev takibi';
 
 $headerActions = '<button type="button" class="btn btn-primary" data-open-create-task="todo">' .
-    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' .
-    '<span>Yeni Görev Ekle</span></button>';
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' .
+    '<span>Yeni Görev Ekle</span>' .
+    '<kbd class="kbd-hint kbd-hint-on-primary" aria-hidden="true">N</kbd></button>';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -452,7 +453,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="kpi-badge" id="kpiTotalBadge"><?= $totalTasks ?> Görev</span>
         </div>
         <div class="kpi-progress-row">
-            <strong class="kpi-value" id="kpiRateValue">%<?= $completionRate ?></strong>
+            <strong class="kpi-value" id="kpiRateValue" data-count-to="<?= $completionRate ?>" data-count-prefix="%">%<?= $completionRate ?></strong>
             <div class="progress-track" aria-hidden="true">
                 <div class="progress-fill" id="kpiRateFill" style="width: <?= $completionRate ?>%"></div>
             </div>
@@ -465,16 +466,16 @@ require_once __DIR__ . '/includes/header.php';
             <span class="kpi-label">Yapılacaklar</span>
             <span class="dot dot-todo" aria-hidden="true"></span>
         </div>
-        <strong class="kpi-value kpi-todo" id="kpiTodoCount"><?= $todoCount ?></strong>
+        <strong class="kpi-value kpi-todo" id="kpiTodoCount" data-count-to="<?= $todoCount ?>"><?= $todoCount ?></strong>
         <span class="kpi-foot"><?= number_format($columns['todo']['hours'], 1, ',', '.') ?> saat planlanan efor</span>
     </article>
 
     <article class="kpi-card">
         <div class="kpi-top">
             <span class="kpi-label">Yapılıyor (Aktif)</span>
-            <span class="dot dot-progress" aria-hidden="true"></span>
+            <span class="dot dot-progress dot-live" aria-hidden="true"></span>
         </div>
-        <strong class="kpi-value kpi-progress" id="kpiProgressCount"><?= $progressCount ?></strong>
+        <strong class="kpi-value kpi-progress" id="kpiProgressCount" data-count-to="<?= $progressCount ?>"><?= $progressCount ?></strong>
         <span class="kpi-foot"><?= number_format($columns['in_progress']['hours'], 1, ',', '.') ?> saat aktif iş yükü</span>
     </article>
 
@@ -483,7 +484,7 @@ require_once __DIR__ . '/includes/header.php';
             <span class="kpi-label">Tamamlandı</span>
             <span class="dot dot-done" aria-hidden="true"></span>
         </div>
-        <strong class="kpi-value kpi-done" id="kpiDoneCount"><?= $doneCount ?></strong>
+        <strong class="kpi-value kpi-done" id="kpiDoneCount" data-count-to="<?= $doneCount ?>"><?= $doneCount ?></strong>
         <span class="kpi-foot">
             <?php if ($criticalCount > 0): ?>
                 <span class="text-danger"><?= $criticalCount ?> kritik açık görev</span>
@@ -513,6 +514,7 @@ require_once __DIR__ . '/includes/header.php';
                 spellcheck="false"
                 enterkeyhint="search"
             >
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
         </div>
 
         <div class="filter-select-group">
@@ -566,7 +568,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="kanban-column col-<?= e($col['accent']) ?>" data-column-status="<?= e($colKey) ?>">
             <header class="kanban-col-header">
                 <div class="col-title-wrap">
-                    <span class="dot dot-<?= e($col['accent']) ?>" aria-hidden="true"></span>
+                    <span class="dot dot-<?= e($col['accent']) ?><?= $colKey === 'in_progress' ? ' dot-live' : '' ?>" aria-hidden="true"></span>
                     <div>
                         <h2><?= e($col['title']) ?></h2>
                         <small><?= e($col['subtitle']) ?></small>
