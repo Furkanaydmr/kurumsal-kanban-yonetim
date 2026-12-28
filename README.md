@@ -7,6 +7,16 @@
 
 **FlowDesk Kurumsal**, ekiplerin projelerini ve günlük iş yüklerini **Yapılacaklar**, **Yapılıyor** ve **Tamamlandı** sütunları arasında gerçek zamanlı olarak yönetmesini sağlayan, kurumsal güvenlik standartlarına uygun, rol tabanlı (**Admin / Kullanıcı**) bir **PHP & PDO Kanban Görev ve Proje Yönetim Platformu**dur.
 
+## İçindekiler
+
+- [Öne Çıkan Özellikler](#öne-çıkan-özellikler)
+- [Teknik Mimari ve Güvenlik](#teknik-mimari-ve-güvenlik)
+- [Uygulama Ekran Görüntüleri](#uygulama-ekran-görüntüleri)
+- [Veritabanı Mimarisi](#veritabanı-mimarisi)
+- [Kurulum Adımları](#kurulum-adımları)
+- [Demo Hesapları](#demo-hesapları)
+- [Klasör Yapısı](#klasör-yapısı)
+
 ---
 
 ## Öne Çıkan Özellikler
@@ -49,7 +59,7 @@
 
 ---
 
-## Veritabanı Mimarisi (6 İlişkili Tablo)
+## Veritabanı Mimarisi
 
 ```mermaid
 erDiagram
