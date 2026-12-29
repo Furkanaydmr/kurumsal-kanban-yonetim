@@ -7,6 +7,8 @@
 
 **FlowDesk Kurumsal**, ekiplerin projelerini ve günlük iş yüklerini **Yapılacaklar**, **Yapılıyor** ve **Tamamlandı** sütunları arasında gerçek zamanlı olarak yönetmesini sağlayan, kurumsal güvenlik standartlarına uygun, rol tabanlı (**Admin / Kullanıcı**) bir **PHP & PDO Kanban Görev ve Proje Yönetim Platformu**dur.
 
+> Bu proje Dicle Üniversitesi Ergani MYO 2026-2027 Güz Dönemi İnternet Programcılığı 2 dersi kapsamında gerçekleştirilmiştir.
+
 ## İçindekiler
 
 - [Öne Çıkan Özellikler](#öne-çıkan-özellikler)
