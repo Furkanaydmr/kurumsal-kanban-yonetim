@@ -9,6 +9,8 @@
 
 > Bu proje Dicle Üniversitesi Ergani MYO 2026-2027 Güz Dönemi İnternet Programcılığı 2 dersi kapsamında gerçekleştirilmiştir.
 
+**Canlı GitHub Pages Önizlemesi:** <https://furkanaydmr.github.io/kurumsal-kanban-yonetim/> *(tarayıcı içinde `localStorage` ile çalışan tam interaktif Kanban sürümü; sunucu taraflı gerçek PHP + PDO MySQL/SQLite sürümü depo kökündedir).*
+
 ## İçindekiler
 
 - [Öne Çıkan Özellikler](#öne-çıkan-özellikler)

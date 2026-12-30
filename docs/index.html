@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>
+    try {
+        document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch (e) {}
+    </script>
+    <title>Kurumsal Giriş — FlowDesk Kanban Yönetim Panosu</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="auth-body">
+    <div id="appRoot"></div>
+
+    <!-- Dinamik Bildirimler (Toast) -->
+    <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+    <!-- Ekran Okuyucular için Canlı Durum Duyurucusu -->
+    <div id="a11yAnnouncer" class="visually-hidden" aria-live="polite"></div>
+
+    <noscript>
+        <div style="max-width:480px;margin:4rem auto;padding:2rem;border:1px solid #d4d4d8;border-radius:12px;font-family:Inter,sans-serif">
+            <h2>JavaScript Gerekli</h2>
+            <p>FlowDesk Kurumsal GitHub Pages interaktif sürümünü kullanmak için tarayıcınızda JavaScript etkin olmalıdır.</p>
+        </div>
+    </noscript>
+
+    <script src="assets/js/pages-app.js" defer></script>
+</body>
+</html>
