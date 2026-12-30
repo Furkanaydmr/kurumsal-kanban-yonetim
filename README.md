@@ -65,70 +65,71 @@
 
 ## Veritabanı Mimarisi
 
+Sistem, 3. Normal Form (3NF) ilkelerine uygun olarak **6 ilişkili tablodan** oluşur. Diyagramda her varlık için yalnızca anahtar alanlar (`PK`: Birincil Anahtar, `FK`: Yabancı Anahtar, `UK`: Tekil Anahtar) ve temel nitelikler gösterilmiştir; ilişki çizgilerinde `||--o{` **zorunlu bire-çok (1:N)**, `|o--o{` ise **isteğe bağlı bire-çok (0..1:N)** kardinalitesini ifade eder.
+
 ```mermaid
 erDiagram
-    kullanicilar ||--o{ projeler : "olusturan_id"
-    kullanicilar ||--o{ gorevler : "atanan_id / olusturan_id"
-    projeler ||--o{ gorevler : "proje_id (CASCADE)"
-    gorevler ||--o{ gorev_hareketleri : "gorev_id (CASCADE)"
-    kullanicilar ||--o{ gorev_hareketleri : "kullanici_id"
-    gorevler ||--o{ gorev_yorumlari : "gorev_id (CASCADE)"
-    kullanicilar ||--o{ gorev_yorumlari : "kullanici_id"
-    gorevler ||--o{ alt_gorevler : "gorev_id (CASCADE)"
+    kullanicilar ||--o{ projeler : "oluşturur"
+    projeler ||--o{ gorevler : "içerir"
+    kullanicilar ||--o{ gorevler : "oluşturur"
+    kullanicilar |o--o{ gorevler : "atanır"
+    gorevler ||--o{ alt_gorevler : "alt adımlara ayrılır"
+    gorevler ||--o{ gorev_yorumlari : "yorum alır"
+    kullanicilar ||--o{ gorev_yorumlari : "yazar"
+    gorevler ||--o{ gorev_hareketleri : "hareket kaydeder"
+    kullanicilar |o--o{ gorev_hareketleri : "gerçekleştirir"
 
     kullanicilar {
-        int id PK
-        varchar ad_soyad
-        varchar eposta UK
-        varchar sifre_hash
-        enum rol "admin | kullanici"
-        varchar departman
-        varchar unvan
-        tinyint aktif
+        INT id PK
+        VARCHAR eposta UK
+        VARCHAR ad_soyad
+        ENUM rol
     }
     projeler {
-        int id PK
-        varchar kod UK
-        varchar baslik
-        enum durum "aktif | beklemede | tamamlandi"
-        date baslangic_tarihi
-        date bitis_tarihi
-        int olusturan_id FK
+        INT id PK
+        VARCHAR kod UK
+        INT olusturan_id FK
+        VARCHAR baslik
+        ENUM durum
     }
     gorevler {
-        int id PK
-        int proje_id FK
-        int atanan_id FK
-        int olusturan_id FK
-        varchar baslik
-        enum durum "todo | in_progress | done"
-        enum oncelik "dusuk | orta | yuksek | kritik"
-        decimal tahmini_saat
-        date son_tarih
-    }
-    gorev_hareketleri {
-        int id PK
-        int gorev_id FK
-        int kullanici_id FK
-        varchar islem_tipi
-        varchar eski_durum
-        varchar yeni_durum
-        varchar aciklama
-        datetime olusturulma_tarihi
-    }
-    gorev_yorumlari {
-        int id PK
-        int gorev_id FK
-        int kullanici_id FK
-        text yorum
+        INT id PK
+        INT proje_id FK
+        INT olusturan_id FK
+        INT atanan_id FK
+        VARCHAR baslik
+        ENUM durum
     }
     alt_gorevler {
-        int id PK
-        int gorev_id FK
-        varchar baslik
-        tinyint tamamlandi
+        INT id PK
+        INT gorev_id FK
+        VARCHAR baslik
+        TINYINT tamamlandi
+    }
+    gorev_yorumlari {
+        INT id PK
+        INT gorev_id FK
+        INT kullanici_id FK
+        TEXT yorum
+    }
+    gorev_hareketleri {
+        INT id PK
+        INT gorev_id FK
+        INT kullanici_id FK
+        VARCHAR islem_tipi
     }
 ```
+
+### Tablo ve İlişki Özeti
+
+| Tablo (Varlık) | Anahtarlar (`PK` / `UK`) | Yabancı Anahtarlar (`FK`) ve Silme Kuralı | Görev / Kapsam |
+| :--- | :--- | :--- | :--- |
+| `kullanicilar` | `id` (PK), `eposta` (UK) | — | Kullanıcı hesapları, Bcrypt parola özeti (`sifre_hash`), rol (`admin` / `kullanici`), departman ve aktiflik durumu. |
+| `projeler` | `id` (PK), `kod` (UK) | `olusturan_id` → `kullanicilar.id` (`RESTRICT`) | Kurumsal proje kayıtları, durum (`aktif` / `beklemede` / `tamamlandi`) ve başlangıç-bitiş takvimi. |
+| `gorevler` | `id` (PK) | `proje_id` → `projeler.id` (`CASCADE`), `olusturan_id` → `kullanicilar.id` (`RESTRICT`), `atanan_id` → `kullanicilar.id` (`SET NULL`) | Kanban kartları (`todo` / `in_progress` / `done`), öncelik, tahmini efor saati, son tarih ve sütun sıra numarası. |
+| `alt_gorevler` | `id` (PK) | `gorev_id` → `gorevler.id` (`CASCADE`) | Görevlere bağlı alt kontrol listesi (`checklist`) maddeleri ve tamamlanma bayrağı. |
+| `gorev_yorumlari` | `id` (PK) | `gorev_id` → `gorevler.id` (`CASCADE`), `kullanici_id` → `kullanicilar.id` (`CASCADE`) | Görev bazlı ekip içi değerlendirme ve ilerleme notları. |
+| `gorev_hareketleri` | `id` (PK) | `gorev_id` → `gorevler.id` (`CASCADE`), `kullanici_id` → `kullanicilar.id` (`SET NULL`) | Görev oluşturma, sütun geçişi (`eski_durum` → `yeni_durum`) ve güncelleme denetim izi. |
 
 ---
 
