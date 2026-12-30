@@ -5,8 +5,7 @@ declare(strict_types=1);
  * FlowDesk Kurumsal - Kanban Görev ve Proje Yönetim Panosu
  * PDO Veritabanı Bağlantı Yapılandırması
  *
- * Varsayılan olarak MySQL / MariaDB (XAMPP, WAMP, Laragon) ile çalışır.
- * Ortam değişkenleri üzerinden özelleştirilebilir.
+ * Varsayılan olarak MySQL / MariaDB ile çalışır; ortam değişkenleriyle SQLite PDO da seçilebilir.
  */
 
 define('DB_DRIVER', getenv('KANBAN_DB_DRIVER') ?: (get_cfg_var('kanban.db_driver') ?: 'mysql'));
@@ -62,8 +61,8 @@ function get_pdo(): PDO
             'ol{line-height:1.7;color:#cbd5e1}</style></head><body><div class="card">' .
             '<h1>Veritabanı Bağlantısı Kurulamadı (PDO)</h1>' .
             '<p>Lütfen MySQL servisinizin çalıştığından ve veritabanı dosyasının içe aktarıldığından emin olun:</p>' .
-            '<ol><li>XAMPP / WAMP / Laragon üzerinden <strong>MySQL</strong> servisini başlatın.</li>' .
-            '<li><strong>phpMyAdmin</strong> üzerinden <code>database/kurumsal_kanban.sql</code> dosyasını içe aktarın.</li>' .
+            '<ol><li>MySQL / MariaDB servisinizin çalıştığını doğrulayın veya SQLite modu (<code>php database/init_sqlite.php</code>) kullanın.</li>' .
+            '<li>MySQL için <code>database/kurumsal_kanban.sql</code> dosyasını veritabanına içe aktarın.</li>' .
             '<li>Bağlantı bilgilerinizi gerekirse <code>config/db.php</code> dosyasından güncelleyin.</li></ol>' .
             '<p style="font-size:.85rem;color:#94a3b8;margin-bottom:0">Teknik Detay: ' . $safeMsg . '</p>' .
             '</div></body></html>'

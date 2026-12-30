@@ -17,7 +17,7 @@
 - [Teknik Mimari ve Güvenlik](#teknik-mimari-ve-güvenlik)
 - [Uygulama Ekran Görüntüleri](#uygulama-ekran-görüntüleri)
 - [Veritabanı Mimarisi](#veritabanı-mimarisi)
-- [Kurulum Adımları](#kurulum-adımları)
+- [Kurulum ve Çalıştırma](#kurulum-ve-çalıştırma)
 - [Demo Hesapları](#demo-hesapları)
 - [Klasör Yapısı](#klasör-yapısı)
 
@@ -133,31 +133,35 @@ erDiagram
 
 ---
 
-## Kurulum Adımları
+## Kurulum ve Çalıştırma
 
-### Yöntem 1: XAMPP / WAMP / Laragon (MySQL & Apache) ile Kurulum
+### Yöntem 1: GitHub Pages (Kurulumsuz Canlı Önizleme)
 
-1. **Projeyi Kopyalayın:**
-   Proje klasörünü web sunucunuzun kök dizinine (örn. `C:\xampp\htdocs\kurumsal-kanban`) yerleştirin.
-2. **Veritabanını İçe Aktarın (`.sql`):**
-   - XAMPP/WAMP kontrol panelinden **Apache** ve **MySQL** servislerini başlatın.
-   - Tarayıcınızdan `http://localhost/phpmyadmin` adresine gidin.
-   - Üst menüden **İçe Aktar (Import)** sekmesine tıklayın ve projedeki [`database/kurumsal_kanban.sql`](database/kurumsal_kanban.sql) dosyasını seçip çalıştırın. *(Dosya `kurumsal_kanban` veritabanını, ilişkili 6 tabloyu ve örnek kurumsal verileri otomatik oluşturur.)*
-3. **Veritabanı Bağlantısını Kontrol Edin:**
-   [`config/db.php`](config/db.php) dosyası varsayılan olarak `host=127.0.0.1`, `dbname=kurumsal_kanban`, `user=root`, `pass=""` ayarlarıyla çalışır. Farklı bir MySQL şifresi kullanıyorsanız bu dosyadan güncelleyebilirsiniz.
-4. **Uygulamayı Başlatın:**
-   Tarayıcınızdan `http://localhost/kurumsal-kanban/giris.php` adresini açın.
+Herhangi bir yerel sunucu veya veritabanı kurulumu yapmadan uygulamayı doğrudan tarayıcı üzerinden açabilirsiniz:
 
-### Yöntem 2: PHP Yerleşik Sunucu (SQLite PDO Test Modu) ile Hızlı Ön İzleme
+- **Canlı Adres:** <https://furkanaydmr.github.io/kurumsal-kanban-yonetim/>
 
-MySQL kurulu olmayan bir bilgisayarda hızlıca test etmek için:
+### Yöntem 2: PHP Yerleşik Sunucusu ile Yerel Çalıştırma (SQLite PDO)
+
+Harici bir paket veya sunucu yazılımı kurmadan, yalnızca PHP CLI ile çalıştırmak için:
 
 ```bash
 php database/init_sqlite.php
 php -d kanban.db_driver=sqlite -S 127.0.0.1:8088
 ```
 
-Ardından tarayıcınızdan `http://127.0.0.1:8088/giris.php` adresini ziyaret edin.
+Ardından tarayıcınızdan `http://127.0.0.1:8088/giris.php` adresini açın.
+
+### Yöntem 3: PHP + MySQL / MariaDB ile Çalıştırma
+
+Mevcut bir MySQL / MariaDB sunucusu kullanmak isterseniz şemayı içe aktarıp PHP yerleşik sunucusunu başlatabilirsiniz:
+
+```bash
+mysql -u root -p < database/kurumsal_kanban.sql
+php -S 127.0.0.1:8088
+```
+
+Bağlantı bilgileri [`config/db.php`](config/db.php) dosyasından veya `KANBAN_DB_HOST`, `KANBAN_DB_NAME`, `KANBAN_DB_USER`, `KANBAN_DB_PASS` ortam değişkenleriyle özelleştirilebilir.
 
 ---
 
